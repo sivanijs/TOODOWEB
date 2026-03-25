@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoBee</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #112232;
+            --muted: #637482;
+            --brand: #0d6e73;
+            --brand-strong: #08535f;
+            --line: #d7e2ea;
+            --panel: #ffffff;
+            --soft: #ecf7f7;
+            --pending: #fff4e8;
+            --hero-a: #0c5f66;
+            --hero-b: #1f8f97;
+        }
+        body {
+            font-family: "Manrope", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 8% 0%, #dff4f4 0%, transparent 34%),
+                radial-gradient(circle at 92% 12%, #ffe9cc 0%, transparent 40%),
+                linear-gradient(180deg, #f8fcff 0%, #eef4f9 100%);
+            min-height: 100vh;
+        }
+        .shell {
+            max-width: 980px;
+        }
+        .todo-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #d2dee7;
+            border-radius: 1.35rem;
+            box-shadow: 0 26px 55px rgba(16, 33, 50, 0.12);
+            overflow: hidden;
+        }
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(140deg, var(--brand) 0%, #2aa0a8 100%);
+            color: #fff;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 24px rgba(15, 111, 116, 0.36);
+        }
+        .brand-title {
+            letter-spacing: 0.1px;
+        }
+        .hero {
+            background: linear-gradient(125deg, var(--hero-a) 0%, var(--hero-b) 65%, #6fc7b8 100%);
+            margin: -1rem -1rem 1rem -1rem;
+            padding: 1.15rem;
+            border-radius: 1.35rem 1.35rem 1rem 1rem;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            right: -65px;
+            top: -95px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.16);
+        }
+        .hero-pill {
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border-radius: 999px;
+            padding: 0.35rem 0.7rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+        .btn-brand {
+            background-color: var(--brand);
+            border-color: var(--brand);
+            color: #fff;
+            font-weight: 800;
+        }
+        .btn-brand:hover,
+        .btn-brand:focus {
+            background-color: var(--brand-strong);
+            border-color: var(--brand-strong);
+            color: #fff;
+        }
+        .input-group-lg > .form-control {
+            border-color: var(--line);
+        }
+        .filter-btn {
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            color: #4f606d;
+            background: #fff;
+            font-weight: 800;
+        }
+        .filter-btn.active {
+            background: var(--soft);
+            border-color: #90c7ce;
+            color: #0c5964;
+        }
+        .metric {
+            border-radius: 1rem;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            padding: 0.85rem 0.95rem;
+        }
+        .metric.soft {
+            background: var(--soft);
+        }
+        .metric.pending {
+            background: var(--pending);
+        }
+        #todo-list .list-group-item {
+            border-color: var(--line);
+            border-radius: 0.9rem;
+            margin-bottom: 0.55rem;
+            padding: 0.75rem 0.9rem;
+            animation: riseIn 0.3s ease-out both;
+            animation-delay: var(--delay, 0ms);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        #todo-list .list-group-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px rgba(17, 39, 52, 0.08);
+        }
+        #todo-list .list-group-item.done {
+            background: #f7fafb;
+        }
+        .todo-title.done {
+            color: #7a8790;
+            text-decoration: line-through;
+        }
+        .tools-row .form-control {
+            border-color: var(--line);
+        }
+        .task-check {
+            width: 1.15rem;
+            height: 1.15rem;
+            margin-top: 0.1rem;
+        }
+        .alert-empty {
+            background: #f4f8fa;
+            border: 1px dashed #cddde5;
+            color: #53636e;
+        }
+        .progress-wrap {
+            border: 1px solid var(--line);
+            border-radius: 0.95rem;
+            background: #fff;
+            padding: 0.8rem 0.9rem;
+        }
+        .progress {
+            height: 0.7rem;
+            background: #e9f1f4;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #0d6e73 0%, #26a4a5 100%);
+            transition: width 0.25s ease-in-out;
+        }
+        .quick-note {
+            border: 1px solid var(--line);
+            border-radius: 1rem;
+            background: #f8fbfd;
+            padding: 0.85rem;
+            color: #607180;
+            font-size: 0.92rem;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 1.25rem 0.5rem;
+            color: #60707b;
+        }
+        .empty-state i {
+            font-size: 1.8rem;
+            color: #8aa6b0;
+        }
+        @keyframes riseIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (max-width: 576px) {
+            .hero {
+                margin: -0.75rem -0.75rem 1rem -0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container py-5 shell">
+        <section class="todo-card p-3 p-md-4">
+            <div class="hero">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
+                    <span class="hero-pill"><i class="bi bi-stars me-1"></i>Focus Session</span>
+                    <span class="hero-pill"><i class="bi bi-briefcase me-1"></i>Professional Workflow</span>
+                </div>
+                <h2 class="h5 fw-bold mb-1 position-relative">Daily Execution Board</h2>
+                <p class="mb-0 small position-relative opacity-75">Track tasks with clarity and finish with confidence.</p>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-lg-8">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 mt-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="brand-mark"><i class="bi bi-check2-square"></i></div>
+                            <div>
+                                <h1 class="h3 fw-bold mb-0 brand-title">DoBee Planner</h1>
+                                <p class="text-secondary mb-0">Plan fast. Finish clean.</p>
+                            </div>
+                        </div>
+                        <button id="clear-done" class="btn btn-outline-danger" type="button">
+                            <i class="bi bi-trash3 me-1"></i>Clear Completed
+                        </button>
+                    </div>
+
+                    <form id="todo-form" class="mb-3">
+                        <div class="input-group input-group-lg">
+                            <input id="title" class="form-control" type="text" placeholder="What do you need to do?" required>
+                            <button type="submit" class="btn btn-brand px-4">
+                                <i class="bi bi-plus-lg me-1"></i>Add
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="row g-2 align-items-center mb-3 tools-row">
+                        <div class="col-12 col-md">
+                            <input id="search" class="form-control" type="text" placeholder="Search tasks...">
+                        </div>
+                        <div class="col-12 col-md-auto d-grid">
+                            <button id="refresh" class="btn btn-outline-secondary" type="button">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button class="btn filter-btn active" data-filter="all" type="button">All</button>
+                        <button class="btn filter-btn" data-filter="active" type="button">Active</button>
+                        <button class="btn filter-btn" data-filter="completed" type="button">Completed</button>
+                    </div>
+
+                    <div id="message" class="alert alert-empty">Loading tasks...</div>
+                    <ul id="todo-list" class="list-group"></ul>
+                </div>
+                <div class="col-12 col-lg-4">
+                    <div class="vstack gap-2">
+                        <div class="metric">
+                            <small class="text-secondary d-block">Total Tasks</small>
+                            <strong id="stat-total" class="fs-5">0</strong>
+                        </div>
+                        <div class="metric soft">
+                            <small class="text-secondary d-block">Completed</small>
+                            <strong id="stat-completed" class="fs-5">0</strong>
+                        </div>
+                        <div class="metric pending">
+                            <small class="text-secondary d-block">Pending</small>
+                            <strong id="stat-pending" class="fs-5">0</strong>
+                        </div>
+                        <div class="progress-wrap">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <small class="text-secondary">Completion</small>
+                                <small id="progress-text" class="fw-semibold text-secondary">0%</small>
+                            </div>
+                            <div class="progress" role="progressbar" aria-label="Completion progress" aria-valuemin="0" aria-valuemax="100">
+                                <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="quick-note">
+                            <i class="bi bi-lightbulb me-1"></i>
+                            Tip: keep tasks short and action-based for better completion rates.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const listEl = document.getElementById("todo-list");
+        const formEl = document.getElementById("todo-form");
+        const titleEl = document.getElementById("title");
+        const searchEl = document.getElementById("search");
+        const refreshEl = document.getElementById("refresh");
+        const clearDoneEl = document.getElementById("clear-done");
+        const messageEl = document.getElementById("message");
+        const statTotalEl = document.getElementById("stat-total");
+        const statCompletedEl = document.getElementById("stat-completed");
+        const statPendingEl = document.getElementById("stat-pending");
+        const progressBarEl = document.getElementById("progress-bar");
+        const progressTextEl = document.getElementById("progress-text");
+        const filterButtons = document.querySelectorAll("[data-filter]");
+        const API_BASE = "/api/todos/";
+        let filter = "all";
+        let searchTerm = "";
+
+        async function request(url, options = {}) {
+            const hasBody = options.body !== undefined;
+            const res = await fetch(url, { ...options, headers: hasBody ? { "Content-Type": "application/json" } : {} });
+            if (!res.ok) {
+                let msg = "Request failed";
+                try {
+                    const err = await res.json();
+                    if (typeof err === "object") msg = JSON.stringify(err);
+                } catch (_) {}
+                throw new Error(msg);
+            }
+            if (res.status === 204) return null;
+            return res.json();
+        }
+
+        function buildListUrl() {
+            const params = new URLSearchParams();
+            if (filter === "active") params.set("completed", "false");
+            if (filter === "completed") params.set("completed", "true");
+            if (searchTerm) params.set("q", searchTerm);
+            const query = params.toString();
+            return query ? `${API_BASE}?${query}` : API_BASE;
+        }
+
+        async function loadTodos() {
+            message("Loading tasks...");
+            const todos = await request(buildListUrl());
+            const stats = await request(`${API_BASE}stats/`);
+            renderTodos(todos);
+            renderStats(stats);
+            message(todos.length ? "" : "No tasks for this view.");
+        }
+
+        function message(text, isError = false) {
+            messageEl.textContent = text;
+            messageEl.className = isError ? "alert alert-danger" : "alert alert-empty";
+            messageEl.style.display = text ? "block" : "none";
+        }
+
+        function renderStats(stats) {
+            statTotalEl.textContent = stats.total;
+            statCompletedEl.textContent = stats.completed;
+            statPendingEl.textContent = stats.pending;
+            const ratio = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;
+            progressBarEl.style.width = `${ratio}%`;
+            progressTextEl.textContent = `${ratio}%`;
+        }
+
+        function renderTodos(todos) {
+            listEl.innerHTML = "";
+            if (!todos.length) {
+                listEl.innerHTML = '<li class="list-group-item empty-state border-0 bg-transparent"><i class="bi bi-inbox"></i><p class="mb-0 mt-2">No tasks here yet.</p></li>';
+                return;
+            }
+            let idx = 0;
+            for (const todo of todos) {
+                const li = document.createElement("li");
+                li.className = "list-group-item d-flex align-items-center justify-content-between";
+                if (todo.completed) li.classList.add("done");
+                li.style.setProperty("--delay", `${idx * 35}ms`);
+                idx += 1;
+
+                const left = document.createElement("div");
+                left.className = "d-flex align-items-start gap-2";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = todo.completed;
+                checkbox.className = "form-check-input task-check";
+                checkbox.addEventListener("change", () => toggleTodo(todo.id));
+
+                const text = document.createElement("span");
+                text.textContent = todo.title;
+                text.className = "todo-title fw-semibold";
+                if (todo.completed) text.classList.add("done");
+
+                const del = document.createElement("button");
+                del.className = "btn btn-sm btn-outline-danger";
+                del.innerHTML = '<i class="bi bi-x-lg"></i>';
+                del.addEventListener("click", () => deleteTodo(todo.id));
+
+                left.appendChild(checkbox);
+                left.appendChild(text);
+                li.appendChild(left);
+                li.appendChild(del);
+                listEl.appendChild(li);
+            }
+        }
+
+        async function addTodo(title) {
+            await request(API_BASE, {
+                method: "POST",
+                body: JSON.stringify({ title })
+            });
+            await loadTodos();
+        }
+
+        async function toggleTodo(id) {
+            await request(`${API_BASE}${id}/toggle/`, { method: "POST" });
+            await loadTodos();
+        }
+
+        async function deleteTodo(id) {
+            await request(`${API_BASE}${id}/`, { method: "DELETE" });
+            await loadTodos();
+        }
+
+        async function clearCompleted() {
+            await request(`${API_BASE}clear-completed/`, { method: "DELETE" });
+            await loadTodos();
+        }
+
+        formEl.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const title = titleEl.value.trim();
+            if (!title) return;
+            try {
+                await addTodo(title);
+                titleEl.value = "";
+                message("");
+            } catch (err) {
+                message(err.message, true);
+            }
+        });
+
+        refreshEl.addEventListener("click", async () => {
+            try {
+                await loadTodos();
+            } catch (err) {
+                message(err.message, true);
+            }
+        });
+
+        clearDoneEl.addEventListener("click", async () => {
+            try {
+                await clearCompleted();
+            } catch (err) {
+                message(err.message, true);
+            }
+        });
+
+        searchEl.addEventListener("input", async (e) => {
+            searchTerm = e.target.value.trim();
+            try {
+                await loadTodos();
+            } catch (err) {
+                message(err.message, true);
+            }
+        });
+
+        for (const btn of filterButtons) {
+            btn.addEventListener("click", async () => {
+                for (const b of filterButtons) b.classList.remove("active");
+                btn.classList.add("active");
+                filter = btn.dataset.filter;
+                try {
+                    await loadTodos();
+                } catch (err) {
+                    message(err.message, true);
+                }
+            });
+        }
+
+        loadTodos().catch((err) => message(err.message, true));
+    </script>
+</body>
+</html>
